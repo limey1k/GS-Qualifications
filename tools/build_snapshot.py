@@ -27,7 +27,7 @@ from datetime import datetime
 # Form question title (exact text in the CSV header) -> internal field name.
 MAIN_COLS = {
     "Timestamp": "timestamp",
-    "FlyerTalk username": "username",
+    "FlyerTalk username or a name you make up": "username",
     "Current MillionMiler status": "mm_status",
     "Home airport": "home_airport",
     "Status you held in 2026": "prior_status",
@@ -47,7 +47,7 @@ MAIN_COLS = {
 }
 FOLLOW_COLS = {
     "Timestamp": "timestamp",
-    "FlyerTalk username": "username",
+    "FlyerTalk username or a name you make up": "username",
     "Status you received for 2027": "outcome",
     "Month you found out": "found_month",
     "Day of the month you found out": "found_day",
