@@ -1,10 +1,18 @@
 ## Links
 
-**Share these**
-- Main form (2026 data), post this now: https://docs.google.com/forms/d/e/1FAIpQLSfudPysKUQKbdTNIsBsVhPTMn4O01-wevZJ-RvsrkCkVsFvxQ/viewform
-- Outcome update form, post this in January 2027: https://docs.google.com/forms/d/e/1FAIpQLSeR6wegIxGz3Ae0k3HSUlR_cOpi1K4gpHF7P2AfodNkNE7UsA/viewform
-- Public results page: https://limey1k.github.io/GS-Qualifications/results/
+**Share these** (short links on your own site, so you can repoint them later without reposting)
+- Submit 2026 data, post this now: https://limey1k.github.io/GS-Qualifications/submit/
+- Update your 2027 status, post this in January 2027: https://limey1k.github.io/GS-Qualifications/update/
+- Full responses sheet, read-only: https://limey1k.github.io/GS-Qualifications/data/
+- Results page: https://limey1k.github.io/GS-Qualifications/results/
 - BIS miles calculator: https://limey1k.github.io/GS-Qualifications/
+
+The short links forward to these Google URLs:
+- Main form: https://docs.google.com/forms/d/e/1FAIpQLSfudPysKUQKbdTNIsBsVhPTMn4O01-wevZJ-RvsrkCkVsFvxQ/viewform
+- Update form: https://docs.google.com/forms/d/e/1FAIpQLSeR6wegIxGz3Ae0k3HSUlR_cOpi1K4gpHF7P2AfodNkNE7UsA/viewform
+- Public data sheet: https://docs.google.com/spreadsheets/d/13lnX8Ab_YrIqqF6dxATk9tUfv65OJzbQX66mFTdfkws/edit
+
+To repoint a short link, edit the URL in `submit/index.html`, `update/index.html` or `data/index.html` (it appears in the canonical tag, both links and the script).
 
 **Keep these to yourself**
 - Main responses sheet: https://docs.google.com/spreadsheets/d/1HU7shN-4ZMmhMKRAeQWXZcYigk8xFI5AGQr62mtFsjA/edit
