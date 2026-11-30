@@ -1,3 +1,20 @@
+## Links
+
+**Share these**
+- Main form (2026 data), post this now: https://docs.google.com/forms/d/e/1FAIpQLSfudPysKUQKbdTNIsBsVhPTMn4O01-wevZJ-RvsrkCkVsFvxQ/viewform
+- Outcome update form, post this in January 2027: https://docs.google.com/forms/d/e/1FAIpQLSeR6wegIxGz3Ae0k3HSUlR_cOpi1K4gpHF7P2AfodNkNE7UsA/viewform
+- Public results page: https://limey1k.github.io/GS-Qualifications/results/
+- BIS miles calculator: https://limey1k.github.io/GS-Qualifications/
+
+**Keep these to yourself**
+- Main responses sheet: https://docs.google.com/spreadsheets/d/1HU7shN-4ZMmhMKRAeQWXZcYigk8xFI5AGQr62mtFsjA/edit
+- Update responses sheet: https://docs.google.com/spreadsheets/d/1m3PPGgbccfhhfMhvVeltq8-60ScZDYbXZ0k40WIkfQE/edit
+- Master sheet "2026 GS Qualification for Claude": https://docs.google.com/spreadsheets/d/1p2kHddOuAi_lSPqj8puDJXA-biaovJn8lCVlQfyUkII/edit
+- Apps Script "GS 2027 tracker scripts": https://script.google.com/home/projects/1F1ktHGiRpIwwni6EFjjePQTtYc5gb5A_t_jYK6XVGILO161yrDcxVUtq/edit
+- Edit the main form: https://docs.google.com/forms/d/18UxMo161fiKQntcesP2KWsiJs92jtsf3pGkAKk2IyLY/edit
+- Edit the update form: https://docs.google.com/forms/d/1GQUqY4OfYlyfwvfbweK55DjKiZouix_QTVEnw_eW1H8/edit
+- Repository: https://github.com/limey1k/GS-Qualifications
+
 # GS 2027 tracker: Google Forms (built and live; matches your master sheet columns)
 
 Two forms and one private response sheet. Nobody but you ever opens the response sheet.
