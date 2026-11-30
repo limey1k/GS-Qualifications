@@ -31,7 +31,7 @@ NAME_Q = "FlyerTalk username or name of your choosing that you can remember for 
 ALIASES = {
     NAME_Q: ["FlyerTalk username or name of your choosing that you can remember for a follow-up after notifications",
              "FlyerTalk username or a name you make up", "FlyerTalk username"],
-    "2026 PQP total, UA metal only": ["2026 PQP, total"],
+    "2026 PQF (flights), UA metal only": ["2026 PQF (flights)"],
 }
 
 # Form question title (exact text in the CSV header) -> internal field name.
@@ -41,8 +41,8 @@ MAIN_COLS = {
     "Current MillionMiler status": "mm_status",
     "Home airport": "home_airport",
     "Status you held in 2026": "prior_status",
-    "2026 PQF (flights)": "pqf",
-    "2026 PQP total, UA metal only": "total_pqp",
+    "2026 PQF (flights), UA metal only": "pqf",
+    "2026 PQP, total": "total_pqp",
     "2026 Adjusted PQP, United metal only": "metal_pqp",
     "2026 United BIS miles": "bis_miles",
     "PlusPoints at year-end": "pluspoints",
