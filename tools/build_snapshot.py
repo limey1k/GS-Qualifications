@@ -25,11 +25,14 @@ import argparse, csv, json, os, re, sys
 from collections import Counter
 from datetime import datetime
 
-# The name question has been reworded a few times; the newest spelling is first and the
-# older ones are accepted as fallbacks so old exports still load.
+# Some questions have been reworded. The key below is the current title; the list holds
+# earlier spellings, so exports made before a rename still load.
 NAME_Q = "FlyerTalk username or name of your choosing that you can remember for a follow-up after 2027 notifications"
-NAME_Q_OLD = ["FlyerTalk username or name of your choosing that you can remember for a follow-up after notifications",
-              "FlyerTalk username or a name you make up", "FlyerTalk username"]
+ALIASES = {
+    NAME_Q: ["FlyerTalk username or name of your choosing that you can remember for a follow-up after notifications",
+             "FlyerTalk username or a name you make up", "FlyerTalk username"],
+    "2026 PQP total, UA metal only": ["2026 PQP, total"],
+}
 
 # Form question title (exact text in the CSV header) -> internal field name.
 MAIN_COLS = {
@@ -39,7 +42,7 @@ MAIN_COLS = {
     "Home airport": "home_airport",
     "Status you held in 2026": "prior_status",
     "2026 PQF (flights)": "pqf",
-    "2026 PQP, total": "total_pqp",
+    "2026 PQP total, UA metal only": "total_pqp",
     "2026 Adjusted PQP, United metal only": "metal_pqp",
     "2026 United BIS miles": "bis_miles",
     "PlusPoints at year-end": "pluspoints",
@@ -98,8 +101,14 @@ def read_csv(path, cols, label):
     with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         fields = reader.fieldnames or []
-        name_col = NAME_Q if NAME_Q in fields else next((o for o in NAME_Q_OLD if o in fields), NAME_Q)
-        cols = {(name_col if c == NAME_Q else c): v for c, v in cols.items()}
+
+        def actual(title):
+            """The header this file really uses for `title`, allowing earlier spellings."""
+            if title in fields:
+                return title
+            return next((o for o in ALIASES.get(title, []) if o in fields), title)
+
+        cols = {actual(c): v for c, v in cols.items()}
         missing = [c for c in cols if c not in fields]
         if missing:
             sys.exit(f"{label}: these columns are missing from {path}: {missing}\n"
