@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GS Qualification Results</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1b2330; --muted: #5d6877; --line: #dde1e7;
+    --accent: #1f3864; --accent-soft: #e8edf7; --track: #e6eaf0; --warn-bg: #fff4e5; --warn: #8a4b00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #11151c; --card: #1a202a; --text: #e8ebf0; --muted: #98a2b3; --line: #2b3342;
+            --accent: #8fb0ee; --accent-soft: #222c40; --track: #2a3342; --warn-bg: #33281a; --warn: #f0b36b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 16px 56px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 20px; max-width: 64ch; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; min-width: 0; }
+  .card p.hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .stat .k { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .stat .v { font: 500 26px ui-monospace, Menlo, Consolas, monospace; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat .s { font-size: 12px; color: var(--muted); }
+  .row { display: grid; grid-template-columns: minmax(80px, 130px) 1fr minmax(96px, auto); gap: 10px; align-items: center; margin-bottom: 8px; font-size: 14px; }
+  .track { height: 14px; background: var(--track); border-radius: 3px; position: relative; overflow: hidden; }
+  .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+  .num { font: 12px ui-monospace, Menlo, Consolas, monospace; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .row.hidden .track { background: repeating-linear-gradient(45deg, var(--track) 0 6px, transparent 6px 12px); }
+  .row.hidden .num { color: var(--muted); }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+  td.n { font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .note { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 16px; }
+  .fine { font-size: 13px; color: var(--muted); max-width: 70ch; }
+  a { color: var(--accent); }
+  .links { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 14px; }
+  @media (max-width: 480px) { .row { grid-template-columns: 1fr auto; } .row .track { grid-column: 1 / -1; order: 3; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Global Services Qualification Results</h1>
+  <p class="sub">Self-reported 2026 United activity and the status each person received for 2027. This page shows combined results only. Groups with fewer than 5 people are hidden.</p>
+  <div class="links">
+    <a href="data.csv" download>Download the data (CSV)</a>
+    <a href="../">BIS miles calculator</a>
+    <span id="updated" class="fine"></span>
+  </div>
+  <div id="out"><div class="note">Loading results...</div></div>
+</main>
+
+<script>
+(function () {
+  var MIN = 5;
+  var PRIOR = ["No status", "Silver", "Gold", "Platinum", "1K", "Global Services"];
+  var out = document.getElementById("out");
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function num(v) { if (v === "" || v == null) return null; var n = Number(v); return isFinite(n) ? n : null; }
+  function median(a) { if (!a.length) return null; var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+  function pct(a, b) { return b ? Math.round(100 * a / b) + "%" : "-"; }
+
+  function parseCSV(text) {
+    var rows = [], row = [], cur = "", q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { row.push(cur); cur = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cur); cur = ""; if (row.length > 1 || row[0] !== "") rows.push(row); row = []; }
+      else cur += c;
+    }
+    if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+    if (!rows.length) return [];
+    var head = rows[0].map(function (h) { return h.trim(); });
+    return rows.slice(1).map(function (r) { var o = {}; head.forEach(function (h, i) { o[h] = (r[i] || "").trim(); }); return o; });
+  }
+
+  function groupBy(list, keyFn) {
+    var m = {};
+    list.forEach(function (r) { var k = keyFn(r); if (k == null) return; (m[k] = m[k] || { gs: 0, n: 0 }); m[k].n++; if (r.outcome === "Global Services") m[k].gs++; });
+    return m;
+  }
+  function band(v, edges, labels) { if (v == null) return null; for (var i = 0; i < edges.length; i++) if (v < edges[i]) return labels[i]; return labels[labels.length - 1]; }
+
+  function block(title, sub, order, groups) {
+    var b = el("section", "card"); b.appendChild(el("h2", null, title)); if (sub) b.appendChild(el("p", "hint", sub));
+    var any = false;
+    order.forEach(function (k) {
+      var g = groups[k]; if (!g) return; any = true;
+      var hide = g.n < MIN, row = el("div", "row" + (hide ? " hidden" : ""));
+      row.appendChild(el("span", null, k));
+      var t = el("div", "track"), f = el("div", "fill"); f.style.width = hide ? "0%" : Math.round(100 * g.gs / g.n) + "%"; t.appendChild(f); row.appendChild(t);
+      row.appendChild(el("span", "num", hide ? "fewer than " + MIN : pct(g.gs, g.n) + " · " + g.gs + "/" + g.n));
+      b.appendChild(row);
+    });
+    if (!any) b.appendChild(el("p", "fine", "No responses in this view yet."));
+    return b;
+  }
+
+  function render(rows) {
+    out.textContent = "";
+    if (!rows.length) { out.appendChild(el("div", "note", "No responses have been published yet. Check back after the first export.")); return; }
+    var k = rows.filter(function (r) { return r.outcome === "Global Services" || r.outcome === "1K" || r.outcome === "Platinum or lower"; });
+    var gs = k.filter(function (r) { return r.outcome === "Global Services"; }), miss = k.filter(function (r) { return r.outcome !== "Global Services"; });
+
+    var stats = el("div", "stats");
+    function stat(l, v, s) { var d = el("div", "stat"); d.appendChild(el("div", "k", l)); d.appendChild(el("div", "v", v)); if (s) d.appendChild(el("div", "s", s)); stats.appendChild(d); }
+    var pend = rows.filter(function (r) { return r.outcome === "Not notified yet"; }).length;
+    stat("Responses", String(rows.length), pend + " not notified yet");
+    stat("Received Global Services", k.length >= MIN ? pct(gs.length, k.length) : "-", k.length >= MIN ? gs.length + " of " + k.length + " with a known outcome" : "Needs " + MIN + " known outcomes");
+    var gm = median(gs.map(function (r) { return num(r.metal_pqp); }).filter(function (v) { return v != null; }));
+    stat("Median metal PQP, got GS", gs.length >= MIN && gm != null ? Math.round(gm).toLocaleString() : "-");
+    out.appendChild(stats);
+
+    var mL = ["Under 40k", "40–50k", "50–60k", "60–70k", "70–80k", "80k and up"];
+    out.appendChild(block("Share receiving GS by 2026 PQP, United flights only", "Excludes award, starter and credit card PQP.", mL, groupBy(k, function (r) { return band(num(r.metal_pqp), [40000, 50000, 60000, 70000, 80000], mL); })));
+    var bL = ["Under 80k", "80–100k", "100–120k", "120k and up"];
+    out.appendChild(block("Share receiving GS by BIS miles flown", "Butt-in-seat miles on United flights, rounded.", bL, groupBy(k, function (r) { return band(num(r.bis_miles), [80000, 100000, 120000], bL); })));
+    var cL = ["Under $0.50", "$0.50–0.60", "$0.60–0.70", "$0.70 and up"];
+    out.appendChild(block("Share receiving GS by revenue per mile", "Dollars per mile flown.", cL, groupBy(k, function (r) { return band(num(r.cpm), [0.5, 0.6, 0.7], cL); })));
+    out.appendChild(block("Share receiving GS by 2026 status", null, PRIOR, groupBy(k, function (r) { return PRIOR.indexOf(r.prior_status) >= 0 ? r.prior_status : null; })));
+    out.appendChild(block("Share receiving GS by when they found out", null, ["December", "January", "Other"], groupBy(k, function (r) { return r.found_month || null; })));
+    out.appendChild(block("Share receiving GS by challenge use", null, ["Yes", "No"], groupBy(k, function (r) { return r.challenge || null; })));
+    var ap = groupBy(k, function (r) { return r.home_airport || null; });
+    var apOrder = Object.keys(ap).filter(function (x) { return ap[x].n >= MIN; }).sort(function (a, b) { return ap[b].n - ap[a].n; }).slice(0, 10);
+    out.appendChild(block("Share receiving GS by home airport", "Airports with at least " + MIN + " known outcomes.", apOrder, ap));
+
+    var tc = el("section", "card"); tc.appendChild(el("h2", null, "Typical numbers")); tc.appendChild(el("p", "hint", "Medians, shown only when at least " + MIN + " people in a column reported the value."));
+    var w = el("div", "tablewrap"), tb = el("table"), hr = el("tr");
+    ["Median of those who", "Received GS", "Did not"].forEach(function (t) { hr.appendChild(el("th", null, t)); });
+    var th = el("thead"); th.appendChild(hr); tb.appendChild(th);
+    var tbody = el("tbody");
+    [["Metal PQP", "metal_pqp", 0], ["BIS miles", "bis_miles", 0], ["PQF (flights)", "pqf", 0], ["Revenue per mile", "cpm", 2]].forEach(function (d) {
+      var tr = el("tr"); tr.appendChild(el("td", null, d[0]));
+      [gs, miss].forEach(function (set) {
+        var vals = set.map(function (r) { return num(r[d[1]]); }).filter(function (v) { return v != null; });
+        var m = vals.length >= MIN ? median(vals) : null;
+        tr.appendChild(el("td", "n", m == null ? "-" : d[2] ? "$" + m.toFixed(2) : Math.round(m).toLocaleString()));
+      });
+      tbody.appendChild(tr);
+    });
+    tb.appendChild(tbody); w.appendChild(tb); tc.appendChild(w); out.appendChild(tc);
+
+    out.appendChild(el("p", "fine", "Entries are self-reported and the people who respond are not a random sample, so treat these shares as a rough guide. Usernames, timestamps and day of notification are removed from the published data, and PQP and BIS miles are rounded. People marked as not notified yet, and lifetime GS members, count as responses but are left out of the percentages."));
+  }
+
+  fetch("data.csv", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("missing"); return r.text(); })
+    .then(function (t) { render(parseCSV(t)); }, function () { out.textContent = ""; out.appendChild(el("div", "note", "No data file has been published yet.")); });
+  fetch("meta.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (m) { if (m && m.updated) document.getElementById("updated").textContent = "Last updated " + m.updated; }, function () {});
+})();
+</script>
+</body>
+</html>
