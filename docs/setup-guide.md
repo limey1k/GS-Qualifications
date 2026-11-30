@@ -36,7 +36,7 @@ Each question maps to a column in your master sheet ("2026 GS Qualification for 
 | 4 | Status you held in 2026 | 2026 STATUS | Dropdown | Yes | No Status, Silver, Gold, Platinum, 1K, GS, LT GS |
 | 5 | 2026 PQF (flights) | 2026 PQF | Short answer | No | Number, between 0 and 400 |
 | 6 | 2026 PQP, total | 2026 PQP Total | Short answer | No | Number, between 0 and 500000 |
-| 7 | 2026 Adjusted PQP, United metal only | Adjusted PQP - UA Metal Only | Short answer | No | Number, between 0 and 500000. Description: "Subtract Award, Starter and credit card PQP." |
+| 7 | 2026 Adjusted PQP, United metal only | Adjusted PQP - UA Metal Only | Short answer | No | Number, between 0 and 500000. Description: "Subtract Partner, Award, Starter and credit card PQP." |
 | 8 | 2026 United BIS miles | United BIS | Short answer | No | Number, between 0 and 500000. Description: "Calculate it at https://limey1k.github.io/GS-Qualifications/" |
 | 9 | PlusPoints at year-end | PlusPoints at year-end | Short answer | No | Number, between 0 and 20000 |
 | 10 | 2026 corporate contract? | 2026 Corp Contract? | Dropdown | No | Yes, No |
