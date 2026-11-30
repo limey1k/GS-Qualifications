@@ -38,8 +38,6 @@ MAIN_COLS = {
     "2026 United BIS miles": "bis_miles",
     "PlusPoints at year-end": "pluspoints",
     "2026 corporate contract?": "corporate",
-    "2026 Pass Plus?": "pass_plus",
-    "Pass Plus $ commitment": "pass_plus_commit",
     "Comments": "comments",
 }
 FOLLOW_COLS = {
@@ -60,13 +58,11 @@ CHOICES = {
     "outcome": ["GS", "LT GS", "1K", "Platinum", "Gold", "Silver", "No Status", "Not notified yet"],
     "found_month": ["December 2026", "January 2027", "Other"],
     "corporate": ["Yes", "No"],
-    "pass_plus": ["Yes", "No"],
     "challenge": ["Yes", "No"],
 }
 NUMERIC = {  # field: (min, max)
     "metal_pqp": (0, 500000), "total_pqp": (0, 500000), "pqf": (0, 400),
-    "bis_miles": (0, 500000), "pluspoints": (0, 20000),
-    "pass_plus_commit": (0, 10000000), "found_day": (1, 31),
+    "bis_miles": (0, 500000), "pluspoints": (0, 20000), "found_day": (1, 31),
 }
 MIN_AIRPORT = 5  # airports with fewer people than this are published as "Other"
 
@@ -81,14 +77,14 @@ SHEET_OUTCOME = {"Not notified yet": "TBD!"}
 SHEET_MONTH = {"December 2026": "2026-12-01", "January 2027": "2027-01-01"}
 
 PUBLIC_FIELDS = ["prior_status", "outcome", "metal_pqp", "total_pqp", "pqf", "cpm", "bis_miles",
-                 "home_airport", "found_month", "corporate", "pass_plus", "challenge"]
+                 "home_airport", "found_month", "corporate", "challenge"]
 MASTER_FIELDS = ["username", "timestamp", "mm_status", "home_airport", "prior_status", "pqf", "total_pqp",
-                 "metal_pqp", "bis_miles", "cpm", "pluspoints", "corporate", "pass_plus", "pass_plus_commit",
+                 "metal_pqp", "bis_miles", "cpm", "pluspoints", "corporate",
                  "outcome", "found_month", "found_day", "challenge", "comments"]
 # Column order of the new 2026 block in the master spreadsheet (after Name / MM status / airport).
 SHEET_HEADER = ["Name", "Current MM Status", "Home Airport", "2026 STATUS", "2026 PQF", "2026 PQP Total",
                 "Adjusted PQP - UA Metal Only (subtract Award, Starter & CC PQP)", "United BIS", "United CPM",
-                "PlusPoints at year-end", "2026 Corp Contract?", "2026 Pass Plus?", "Pass Plus $ Commit",
+                "PlusPoints at year-end", "2026 Corp Contract?",
                 "2027 STATUS", "Notification Month", "NotIfication Day", "Comments?"]
 
 
@@ -212,8 +208,7 @@ def main():
         for r in rows:
             w.writerow([r["username"], r["mm_status"], r["home_airport"], r["prior_status"],
                         sheet_num(r["pqf"]), sheet_num(r["total_pqp"]), sheet_num(r["metal_pqp"]),
-                        sheet_num(r["bis_miles"]), r["cpm"], sheet_num(r["pluspoints"]),
-                        r["corporate"], r["pass_plus"], sheet_num(r["pass_plus_commit"]),
+                        sheet_num(r["bis_miles"]), r["cpm"], sheet_num(r["pluspoints"]), r["corporate"],
                         SHEET_OUTCOME.get(r["outcome"], r["outcome"]), SHEET_MONTH.get(r["found_month"], ""),
                         sheet_num(r["found_day"]), r["comments"]])
 
@@ -235,7 +230,7 @@ def main():
                 "bis_miles": rnd(b, 1000),
                 "home_airport": apt if airports[apt] >= MIN_AIRPORT else ("Other" if apt else ""),
                 "found_month": PUBLIC_MONTH.get(r["found_month"], ""),
-                "corporate": r["corporate"], "pass_plus": r["pass_plus"], "challenge": r["challenge"],
+                "corporate": r["corporate"], "challenge": r["challenge"],
             })
     with open(os.path.join(a.results_dir, "meta.json"), "w", encoding="utf-8") as fh:
         json.dump({"updated": datetime.now().strftime("%B %-d, %Y"), "responses": len(rows)}, fh)

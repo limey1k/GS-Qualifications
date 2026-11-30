@@ -23,9 +23,9 @@ Each question maps to a column in your master sheet ("2026 GS Qualification for 
 | 8 | 2026 United BIS miles | United BIS | Short answer | No | Number, between 0 and 500000. Description: "Calculate it at https://limey1k.github.io/GS-Qualifications/" |
 | 9 | PlusPoints at year-end | PlusPoints at year-end | Short answer | No | Number, between 0 and 20000 |
 | 10 | 2026 corporate contract? | 2026 Corp Contract? | Dropdown | No | Yes, No |
-| 11 | 2026 Pass Plus? | 2026 Pass Plus? | Dropdown | No | Yes, No |
-| 12 | Pass Plus $ commitment | Pass Plus $ Commit | Short answer | No | Number, between 0 and 10000000 |
-| 13 | Comments | Comments? | Paragraph | No | none. Description: "Never published." |
+| 11 | Comments | Comments? | Paragraph | No | none. Description: "Never published." |
+
+Pass Plus is not asked. Almost nobody answered Yes last cycle, so those two columns were dropped.
 
 United CPM is not asked. The script works it out as Adjusted PQP divided by BIS miles, the same way your sheet does. The "3 Year Total Adj Spend" column stays your own calculation.
 
@@ -57,6 +57,7 @@ What it does:
 - Matches each response to column A by name, ignoring capitals and extra spaces.
 - Existing person: fills the new 2026 block (columns AQ to BD) and leaves their history alone.
 - New person: uses the next row that has a blank name, and only adds rows at the bottom when those run out.
+- Writes the new block into columns AQ to BD (12 columns).
 - Fills Current MM Status, Home Airport and 2026 STATUS only when the cell is empty or says TBD!. If the sheet and the form disagree, it leaves the sheet as it is and reports the disagreement.
 - Works out United CPM as Adjusted PQP divided by BIS.
 - Writes "TBD!" in 2027 STATUS for anyone who hasn't submitted the January update.
@@ -73,5 +74,5 @@ What it does:
 `private/sheet_rows.csv` holds the same rows in your master sheet's column order, if you ever want to paste them by hand instead of using the Apps Script.
 
 ## What gets published
-Removed: username, timestamp, day of the month, comments, MillionMiler status, PlusPoints, Pass Plus commitment. Rounded: PQP to the nearest 500, BIS miles to the nearest 1,000, revenue per mile to 2 decimals. Airports with fewer than 5 people become "Other". Every chart hides groups with fewer than 5 people. LT GS (lifetime) members are left out of the percentages because their status doesn't depend on the year.
+Removed: the name, timestamp, day of the month, comments, MillionMiler status and PlusPoints. Rounded: PQP to the nearest 500, BIS miles to the nearest 1,000, revenue per mile to 2 decimals. Airports with fewer than 5 people become "Other". Every chart hides groups with fewer than 5 people. LT GS (lifetime) members are left out of the percentages because their status doesn't depend on the year.
 `private/master.csv` is your full merged copy with usernames and comments. Keep it local.
