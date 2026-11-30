@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>United BIS Miles Calculator</title>
+<title>United BIS Miles &amp; PQP Calculator</title>
 <style>
   :root {
     --bg: #f6f7f9; --card: #ffffff; --text: #1b2330; --muted: #5d6877; --line: #dde1e7;
@@ -51,8 +51,8 @@
 </head>
 <body>
 <main>
-  <h1>United BIS Miles Calculator</h1>
-  <p class="sub">Drop your United MileagePlus activity file to see the miles you actually flew (Butt-In-Seat miles).</p>
+  <h1>United BIS Miles &amp; PQP Calculator</h1>
+  <p class="sub">Drop your United MileagePlus activity file to see the miles you actually flew (Butt-In-Seat miles) and the PQP they earned.</p>
 
   <div id="drop" tabindex="0" role="button" aria-label="Choose or drop your United activity CSV file">
     <strong>Drop your activity file here</strong>
@@ -70,6 +70,7 @@
       </div>
       <div class="stats">
         <div class="stat big"><div class="n" id="s-total">0</div><div class="l">BIS miles flown</div></div>
+        <div class="stat big"><div class="n" id="s-pqp">0</div><div class="l">PQP earned</div></div>
         <div class="stat"><div class="n" id="s-count">0</div><div class="l">Flight segments</div></div>
         <div class="stat"><div class="n" id="s-avg">0</div><div class="l">Average segment (mi)</div></div>
         <div class="stat"><div class="n" id="s-long">0</div><div class="l" id="s-long-l">Longest segment (mi)</div></div>
@@ -78,11 +79,11 @@
     </div>
 
     <div class="card"><h2>By year</h2>
-      <table><thead><tr><th>Year</th><th class="r">Segments</th><th class="r">BIS miles</th></tr></thead><tbody id="by-year"></tbody></table>
+      <table><thead><tr><th>Year</th><th class="r">Segments</th><th class="r">BIS miles</th><th class="r">PQP</th></tr></thead><tbody id="by-year"></tbody></table>
     </div>
 
     <div class="card"><h2>Counted flights</h2>
-      <div class="scroll"><table><thead><tr><th>Date</th><th>Flight</th><th>From</th><th>To</th><th class="r">BIS miles</th></tr></thead><tbody id="flights"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>Date</th><th>Flight</th><th>From</th><th>To</th><th class="r">BIS miles</th><th class="r">PQP</th></tr></thead><tbody id="flights"></tbody></table></div>
     </div>
 
     <div class="card"><h2>Not counted</h2>
@@ -90,6 +91,7 @@
       <ul class="rules">
         <li>Only rows with Activity Type "Airline" and a United flight number (starting with UA) are counted.</li>
         <li>Award flights earn no miles, so any flight that earned 0 miles is excluded. This also catches other 0-mile flights, such as a refunded ticket.</li>
+        <li>PQP is the PQP column of your export, added up for the same counted flights. PQP from credit cards, bonuses, adjustments and upgrades is not included.</li>
         <li>BIS miles are great-circle distances in statute miles (Earth radius 3,958.8 mi). Real flight paths are usually a little longer.</li>
       </ul>
     </div>
@@ -136,7 +138,7 @@ function yearOf(s) { const m = /\b(19|20)\d{2}\b/.exec(s || ''); return m ? pars
 function analyze(rows, airports, opts) {
   const head = rows[0].map(h => h.trim().toLowerCase());
   const iDate = head.indexOf('transaction date'), iType = head.indexOf('activity type');
-  const iDesc = head.indexOf('description'), iMiles = head.indexOf('miles');
+  const iDesc = head.indexOf('description'), iMiles = head.indexOf('miles'), iPqp = head.indexOf('pqp');
   if (iType < 0 || iDesc < 0) throw new Error('This does not look like a United activity export (no Activity Type / Description columns).');
   const out = { counted: [], award: [], partner: [], otherYear: [], unknown: [], years: [], nonFlightRows: 0, hasMiles: iMiles >= 0 };
   const years = new Set();
@@ -148,7 +150,8 @@ function analyze(rows, airports, opts) {
     if (!m) { out.nonFlightRows++; continue; }
     const date = iDate >= 0 ? (r[iDate] || '').trim() : '';
     const year = yearOf(date);
-    const rec = { date, desc, carrier: m[1], from: m[2], to: m[3], year };
+    const pqp = iPqp >= 0 ? (Number((r[iPqp] || '').replace(/,/g, '').trim()) || 0) : 0;
+    const rec = { date, desc, carrier: m[1], from: m[2], to: m[3], year, pqp };
     if (m[1] !== 'UA') { out.partner.push(rec); continue; }
     if (year) years.add(year);
     if (opts.year !== 'all' && year !== opts.year) { out.otherYear.push(rec); continue; }
@@ -199,20 +202,20 @@ function td(text, cls) { const t = document.createElement('td'); t.textContent =
 function render() {
   const v = $('year').value; const year = v === 'all' ? 'all' : parseInt(v, 10);
   const res = analyze(ROWS, AIRPORTS, { year }); LAST = res;
-  const c = res.counted, total = c.reduce((s, x) => s + x.miles, 0);
+  const c = res.counted, total = c.reduce((s, x) => s + x.miles, 0), pqpTotal = c.reduce((s, x) => s + x.pqp, 0);
   $('s-total').textContent = fmt(total); $('s-count').textContent = fmt(c.length);
   $('s-avg').textContent = c.length ? fmt(total / c.length) : '0';
   const longest = c.reduce((b, x) => (!b || x.miles > b.miles) ? x : b, null);
   $('s-long').textContent = longest ? fmt(longest.miles) : '0';
   $('s-long-l').textContent = longest ? 'Longest segment (' + longest.from + '-' + longest.to + ')' : 'Longest segment (mi)';
-  $('s-earth').textContent = (total / 24901).toFixed(2);
+  $('s-earth').textContent = (total / 24901).toFixed(2); $('s-pqp').textContent = fmt(pqpTotal);
 
-  const by = {}; c.forEach(x => { const k = x.year || 'Unknown'; (by[k] = by[k] || { n: 0, m: 0 }); by[k].n++; by[k].m += x.miles; });
+  const by = {}; c.forEach(x => { const k = x.year || 'Unknown'; (by[k] = by[k] || { n: 0, m: 0, p: 0 }); by[k].n++; by[k].m += x.miles; by[k].p += x.pqp; });
   const byBody = $('by-year'); byBody.innerHTML = '';
-  Object.keys(by).sort().forEach(k => { const tr = document.createElement('tr'); tr.append(td(k), td(fmt(by[k].n), 'r'), td(fmt(by[k].m), 'r')); byBody.appendChild(tr); });
+  Object.keys(by).sort().forEach(k => { const tr = document.createElement('tr'); tr.append(td(k), td(fmt(by[k].n), 'r'), td(fmt(by[k].m), 'r'), td(fmt(by[k].p), 'r')); byBody.appendChild(tr); });
 
   const fb = $('flights'); fb.innerHTML = '';
-  c.forEach(x => { const tr = document.createElement('tr'); tr.append(td(x.date), td(x.desc.split(/\s+/).slice(0, 2).join(' ')), td(x.from), td(x.to), td(fmt(x.miles), 'r')); fb.appendChild(tr); });
+  c.forEach(x => { const tr = document.createElement('tr'); tr.append(td(x.date), td(x.desc.split(/\s+/).slice(0, 2).join(' ')), td(x.from), td(x.to), td(fmt(x.miles), 'r'), td(fmt(x.pqp), 'r')); fb.appendChild(tr); });
 
   const nc = $('notcounted'); nc.innerHTML = '';
   const group = (title, list, note) => {
@@ -223,7 +226,7 @@ function render() {
     const ul = document.createElement('ul'); list.forEach(x => { const li = document.createElement('li'); li.textContent = x.date + '  ' + x.desc; ul.appendChild(li); });
     d.appendChild(ul); nc.appendChild(d);
   };
-  group('Earned 0 miles (award flights)', res.award);
+  group('Earned 0 miles (award flights)', res.award, 'These flights are left out of both BIS miles and PQP. PQP they show in your export: ' + fmt(res.award.reduce((s, x) => s + x.pqp, 0)) + '.');
   group('Partner airline flights', res.partner);
   group('Other years', res.otherYear);
   group('Airport not recognized', res.unknown, 'These flights are left out because an airport code was not found.');
@@ -235,8 +238,8 @@ function render() {
 function download() {
   if (!LAST) return;
   const q = s => '"' + String(s).replace(/"/g, '""') + '"';
-  const lines = ['Date,Flight,From,To,BIS Miles'];
-  LAST.counted.forEach(x => lines.push([q(x.date), q(x.desc), x.from, x.to, x.miles].join(',')));
+  const lines = ['Date,Flight,From,To,BIS Miles,PQP'];
+  LAST.counted.forEach(x => lines.push([q(x.date), q(x.desc), x.from, x.to, x.miles, x.pqp].join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
   a.download = 'bis-miles-flights.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
