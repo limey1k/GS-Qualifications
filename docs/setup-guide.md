@@ -22,7 +22,7 @@ Two forms and one private response sheet. Nobody but you ever opens the response
 ## Settings for both forms
 - Responses tab: link to a new Google Sheet. Do not share that sheet with anyone.
 - Settings > Responses: leave "Collect email addresses" off, "Limit to 1 response" off (it forces a Google sign-in), "Allow response editing" off.
-- Keep the question titles EXACTLY as written below. The snapshot script matches on these titles.
+- Keep the question titles EXACTLY as written below. The snapshot script matches on these titles, and also accepts the earlier wordings of the name question.
 
 ## Form 1: "2027 GS Qualifications (2026 earning year)"
 
@@ -30,7 +30,7 @@ Each question maps to a column in your master sheet ("2026 GS Qualification for 
 
 | # | Question title (exact) | Sheet column it fills | Type | Required | Validation / options |
 |---|---|---|---|---|---|
-| 1 | FlyerTalk username or a name you make up | Name | Short answer | Yes | none. Description: "Never published. Used only to match your update later. If you make up a name, write it down and use the same one on the update form." |
+| 1 | FlyerTalk username or name of your choosing that you can remember for a follow-up after notifications | Name | Short answer | Yes | none. Description: "Never published. Used only to match your update later. Write it down - you will need the same one for the follow-up form." |
 | 2 | Current MillionMiler status | Current MM Status | Dropdown | No | <1MM, 1MM, 2MM, 3MM, 4MM |
 | 3 | Home airport | Home Airport | Short answer | No | Text > Regular expression > Matches > `^[A-Za-z]{3}$`, message "Use the 3-letter code, e.g. SFO" |
 | 4 | Status you held in 2026 | 2026 STATUS | Dropdown | Yes | No Status, Silver, Gold, Platinum, 1K, GS, LT GS |
@@ -53,7 +53,7 @@ Intro text:
 
 | # | Question title (exact) | Type | Required | Options |
 |---|---|---|---|---|
-| 1 | FlyerTalk username or a name you make up | Short answer | Yes | none (must match Form 1) |
+| 1 | FlyerTalk username or name of your choosing that you can remember for a follow-up after notifications | Short answer | Yes | none (must match Form 1) |
 | 2 | Status you received for 2027 | Dropdown | Yes | GS, LT GS, 1K, Platinum, Gold, Silver, No Status, Not notified yet |
 | 3 | Month you found out | Dropdown | No | December 2026, January 2027, Other |
 | 4 | Day of the month you found out | Short answer | No | Number, between 1 and 31 |

@@ -25,10 +25,15 @@ import argparse, csv, json, os, re, sys
 from collections import Counter
 from datetime import datetime
 
+# The name question has been reworded a few times; the newest spelling is first and the
+# older ones are accepted as fallbacks so old exports still load.
+NAME_Q = "FlyerTalk username or name of your choosing that you can remember for a follow-up after notifications"
+NAME_Q_OLD = ["FlyerTalk username or a name you make up", "FlyerTalk username"]
+
 # Form question title (exact text in the CSV header) -> internal field name.
 MAIN_COLS = {
     "Timestamp": "timestamp",
-    "FlyerTalk username or a name you make up": "username",
+    NAME_Q: "username",
     "Current MillionMiler status": "mm_status",
     "Home airport": "home_airport",
     "Status you held in 2026": "prior_status",
@@ -42,7 +47,7 @@ MAIN_COLS = {
 }
 FOLLOW_COLS = {
     "Timestamp": "timestamp",
-    "FlyerTalk username or a name you make up": "username",
+    NAME_Q: "username",
     "Status you received for 2027": "outcome",
     "Month you found out": "found_month",
     "Day of the month you found out": "found_day",
@@ -91,7 +96,10 @@ SHEET_HEADER = ["Name", "Current MM Status", "Home Airport", "2026 STATUS", "202
 def read_csv(path, cols, label):
     with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
-        missing = [c for c in cols if c not in (reader.fieldnames or [])]
+        fields = reader.fieldnames or []
+        name_col = NAME_Q if NAME_Q in fields else next((o for o in NAME_Q_OLD if o in fields), NAME_Q)
+        cols = {(name_col if c == NAME_Q else c): v for c, v in cols.items()}
+        missing = [c for c in cols if c not in fields]
         if missing:
             sys.exit(f"{label}: these columns are missing from {path}: {missing}\n"
                      f"Found: {reader.fieldnames}\nEdit the COLS dictionaries at the top of this script.")
