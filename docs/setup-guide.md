@@ -34,7 +34,7 @@ Each question maps to a column in your master sheet ("2026 GS Qualification for 
 | 2 | Current MillionMiler status | Current MM Status | Dropdown | No | <1MM, 1MM, 2MM, 3MM, 4MM |
 | 3 | Home airport | Home Airport | Short answer | No | Text > Regular expression > Matches > `^[A-Za-z]{3}$`, message "Use the 3-letter code, e.g. SFO" |
 | 4 | Status you held in 2026 | 2026 STATUS | Dropdown | Yes | No Status, Silver, Gold, Platinum, 1K, GS, LT GS |
-| 5 | 2026 PQF (flights), UA metal only | 2026 PQF | Short answer | No | Number, between 0 and 400 |
+| 5 | 2026 PQF, UA metal only | 2026 PQF | Short answer | No | Number, between 0 and 400 |
 | 6 | 2026 PQP, total | 2026 PQP Total | Short answer | No | Number, between 0 and 500000 |
 | 7 | 2026 Adjusted PQP, United metal only | Adjusted PQP - UA Metal Only | Short answer | No | Number, between 0 and 500000. Description: "Subtract Partner, Award, Starter and credit card PQP." |
 | 8 | 2026 United BIS miles | United BIS | Short answer | No | Number, between 0 and 500000. Description: "Calculate it at https://limey1k.github.io/GS-Qualifications/" |
