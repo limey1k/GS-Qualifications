@@ -27,8 +27,9 @@ from datetime import datetime
 
 # The name question has been reworded a few times; the newest spelling is first and the
 # older ones are accepted as fallbacks so old exports still load.
-NAME_Q = "FlyerTalk username or name of your choosing that you can remember for a follow-up after notifications"
-NAME_Q_OLD = ["FlyerTalk username or a name you make up", "FlyerTalk username"]
+NAME_Q = "FlyerTalk username or name of your choosing that you can remember for a follow-up after 2027 notifications"
+NAME_Q_OLD = ["FlyerTalk username or name of your choosing that you can remember for a follow-up after notifications",
+              "FlyerTalk username or a name you make up", "FlyerTalk username"]
 
 # Form question title (exact text in the CSV header) -> internal field name.
 MAIN_COLS = {
