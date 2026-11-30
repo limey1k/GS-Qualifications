@@ -2,8 +2,9 @@
 """Merge Google Form exports and build the public, anonymized snapshot.
 
 Inputs (CSV exports of the two form response sheets, kept in private/):
-  responses.csv  main form: one row per person (the 2026 earning year)
-  followups.csv  follow-up form: username + the 2027 outcome (optional file)
+  responses.csv  main form: one row per person (2026 activity only)
+  followups.csv  January 2027 update form: name + the 2027 outcome (optional file;
+                 anyone without an update shows as 'Not notified yet')
 
 Outputs:
   results/data.csv          anonymized rows for the public results page
@@ -39,10 +40,6 @@ MAIN_COLS = {
     "2026 corporate contract?": "corporate",
     "2026 Pass Plus?": "pass_plus",
     "Pass Plus $ commitment": "pass_plus_commit",
-    "Status you received for 2027": "outcome",
-    "Month you found out": "found_month",
-    "Day of the month you found out": "found_day",
-    "Did you reach GS for 2027 via a challenge?": "challenge",
     "Comments": "comments",
 }
 FOLLOW_COLS = {
@@ -173,6 +170,8 @@ def main():
         k = key(r["username"])
         if k in people:
             problems.append(f"{r['_line']}: '{r['username']}' submitted more than once - kept the latest")
+        for fld in FOLLOW_FIELDS:
+            r.setdefault(fld, "")
         clean(r, problems)
         people[k] = r
 
@@ -186,10 +185,17 @@ def main():
                 continue
             clean(f, problems)
             for field in FOLLOW_FIELDS:
-                if f.get(field) not in ("", None):
+                if f.get(field) in ("", None):
+                    continue
+                if field == "comments" and people[k].get("comments"):
+                    people[k]["comments"] += " | " + f["comments"]
+                else:
                     people[k][field] = f[field]
 
     rows = list(people.values())
+    for r in rows:
+        if not r["outcome"]:
+            r["outcome"] = "Not notified yet"
     for r in rows:  # revenue per mile = adjusted (metal) PQP / BIS miles, as in the master sheet
         m, b = r.get("metal_pqp"), r.get("bis_miles")
         r["cpm"] = round(m / b, 4) if isinstance(m, float) and isinstance(b, float) and b > 0 else ""
