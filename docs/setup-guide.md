@@ -27,7 +27,7 @@ Each question maps to a column in your master sheet ("2026 GS Qualification for 
 
 Pass Plus is not asked. Almost nobody answered Yes last cycle, so those two columns were dropped.
 
-United CPM is not asked. The script works it out as Adjusted PQP divided by BIS miles, the same way your sheet does. The "3 Year Total Adj Spend" column stays your own calculation.
+United CPM is not asked. The sheet works it out, with the same formula your other CPM columns use: `=iferror(<Adjusted PQP>/<United BIS>,"")`. Correct a PQP or BIS figure later and the CPM follows. The "3 Year Total Adj Spend" column stays your own calculation.
 
 Intro text:
 "Anonymous data for fliers hoping for Global Services in 2027. This form collects your 2026 activity only. The name you enter is used only to match your update later and is never published. Results are published as combined numbers only, and comments are never published. A separate short form in January 2027 will ask whether you were invited."
@@ -55,11 +55,11 @@ The Apps Script project **"GS 2027 tracker scripts"** (in your Google account, u
 
 What it does:
 - Matches each response to column A by name, ignoring capitals and extra spaces.
-- Existing person: fills the new 2026 block (columns AQ to BD) and leaves their history alone.
+- Existing person: fills the new 2026 block (columns AQ to BB) and leaves their history alone.
 - New person: uses the next row that has a blank name, and only adds rows at the bottom when those run out.
-- Writes the new block into columns AQ to BD (12 columns).
+- Writes the new block into columns AQ to BB (12 columns).
 - Fills Current MM Status, Home Airport and 2026 STATUS only when the cell is empty or says TBD!. If the sheet and the form disagree, it leaves the sheet as it is and reports the disagreement.
-- Works out United CPM as Adjusted PQP divided by BIS.
+- Puts a live formula in United CPM (AU), matching your other CPM columns, so it updates if you edit the figures.
 - Writes "TBD!" in 2027 STATUS for anyone who hasn't submitted the January update.
 - Puts "Challenge: Yes" and both forms' comments into the Comments column.
 
