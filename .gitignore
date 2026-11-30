@@ -1,0 +1,4 @@
+# Raw form exports and merged data contain usernames. Never publish these.
+private/
+*.xlsx
+__pycache__/
