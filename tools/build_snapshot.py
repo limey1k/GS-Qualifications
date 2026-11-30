@@ -45,7 +45,6 @@ MAIN_COLS = {
     "2026 PQP, total": "total_pqp",
     "2026 Adjusted PQP, United metal only": "metal_pqp",
     "2026 United BIS miles": "bis_miles",
-    "PlusPoints at year-end": "pluspoints",
     "2026 corporate contract?": "corporate",
     "Comments": "comments",
 }
@@ -71,7 +70,7 @@ CHOICES = {
 }
 NUMERIC = {  # field: (min, max)
     "metal_pqp": (0, 500000), "total_pqp": (0, 500000), "pqf": (0, 400),
-    "bis_miles": (0, 500000), "pluspoints": (0, 20000), "found_day": (1, 31),
+    "bis_miles": (0, 500000), "found_day": (1, 31),
 }
 MIN_AIRPORT = 5  # airports with fewer people than this are published as "Other"
 
@@ -88,12 +87,12 @@ SHEET_MONTH = {"December 2026": "2026-12-01", "January 2027": "2027-01-01"}
 PUBLIC_FIELDS = ["prior_status", "outcome", "metal_pqp", "total_pqp", "pqf", "cpm", "bis_miles",
                  "home_airport", "found_month", "corporate", "challenge"]
 MASTER_FIELDS = ["username", "timestamp", "mm_status", "home_airport", "prior_status", "pqf", "total_pqp",
-                 "metal_pqp", "bis_miles", "cpm", "pluspoints", "corporate",
+                 "metal_pqp", "bis_miles", "cpm", "corporate",
                  "outcome", "found_month", "found_day", "challenge", "comments"]
 # Column order of the new 2026 block in the master spreadsheet (after Name / MM status / airport).
 SHEET_HEADER = ["Name", "Current MM Status", "Home Airport", "2026 STATUS", "2026 PQF", "2026 PQP Total",
                 "Adjusted PQP - UA Metal Only (subtract Award, Starter & CC PQP)", "United BIS", "United CPM",
-                "PlusPoints at year-end", "2026 Corp Contract?",
+                "2026 Corp Contract?",
                 "2027 STATUS", "Notification Month", "NotIfication Day", "Comments?"]
 
 
@@ -226,7 +225,7 @@ def main():
         for r in rows:
             w.writerow([r["username"], r["mm_status"], r["home_airport"], r["prior_status"],
                         sheet_num(r["pqf"]), sheet_num(r["total_pqp"]), sheet_num(r["metal_pqp"]),
-                        sheet_num(r["bis_miles"]), r["cpm"], sheet_num(r["pluspoints"]), r["corporate"],
+                        sheet_num(r["bis_miles"]), r["cpm"], r["corporate"],
                         SHEET_OUTCOME.get(r["outcome"], r["outcome"]), SHEET_MONTH.get(r["found_month"], ""),
                         sheet_num(r["found_day"]), r["comments"]])
 
