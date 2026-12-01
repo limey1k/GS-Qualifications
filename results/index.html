@@ -52,7 +52,7 @@
   <div class="links">
     <a href="../submit/">Submit your data</a>
     <a href="../data/">Full responses sheet</a>
-    <a href="data.csv" download>Download (CSV)</a>
+    <a id="csv" href="../data/">Download (CSV)</a>
     <a href="../">BIS miles calculator</a>
     <span id="updated" class="fine"></span>
   </div>
@@ -64,6 +64,34 @@
   var MIN = 5;
   var PRIOR = ["No status", "Silver", "Gold", "Platinum", "1K", "Global Services"];
   var out = document.getElementById("out");
+
+  // read straight from the public sheet, so this page is never stale
+  var SHEET = "13lnX8Ab_YrIqqF6dxATk9tUfv65OJzbQX66mFTdfkws";
+  var GID = "725214368";
+  var CSV_URL = "https://docs.google.com/spreadsheets/d/" + SHEET + "/export?format=csv&gid=" + GID;
+
+  var HELD = { "No Status": "No status", "Silver": "Silver", "Gold": "Gold",
+               "Platinum": "Platinum", "1K": "1K", "GS": "Global Services", "LT GS": "Global Services" };
+  var GOT = { "GS": "Global Services", "LT GS": "LT GS", "1K": "1K",
+              "Platinum": "Platinum or lower", "Gold": "Platinum or lower", "Silver": "Platinum or lower",
+              "No Status": "Platinum or lower", "Not notified yet": "Not notified yet" };
+  var MONTH = { "December 2026": "December", "January 2027": "January", "Other": "Other" };
+
+  function fromSheet(r) {
+    return {
+      prior_status: HELD[r["2026 Status"]] || "",
+      outcome: GOT[r["2027 Status"]] || "Not notified yet",
+      pqf: r["2026 PQF (UA metal)"],
+      total_pqp: r["2026 PQP Total"],
+      metal_pqp: r["2026 Adjusted PQP (UA metal)"],
+      bis_miles: r["2026 United BIS"],
+      cpm: r["2026 United CPM"],
+      home_airport: (r["Home Airport"] || "").toUpperCase(),
+      corporate: r["2026 Corp Contract"],
+      challenge: r["Challenge"],
+      found_month: MONTH[r["Notification Month"]] || ""
+    };
+  }
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function num(v) { if (v === "" || v == null) return null; var n = Number(v); return isFinite(n) ? n : null; }
@@ -110,7 +138,7 @@
 
   function render(rows) {
     out.textContent = "";
-    if (!rows.length) { out.appendChild(el("div", "note", "No responses have been published yet. Check back after the first export.")); return; }
+    if (!rows.length) { out.appendChild(el("div", "note", "No responses yet. Yours would be the first.")); return; }
     var k = rows.filter(function (r) { return r.outcome === "Global Services" || r.outcome === "1K" || r.outcome === "Platinum or lower"; });
     var gs = k.filter(function (r) { return r.outcome === "Global Services"; }), miss = k.filter(function (r) { return r.outcome !== "Global Services"; });
 
@@ -152,13 +180,18 @@
     });
     tb.appendChild(tbody); w.appendChild(tb); tc.appendChild(w); out.appendChild(tc);
 
-    out.appendChild(el("p", "fine", "Entries are self-reported and the people who respond are not a random sample, so treat these shares as a rough guide. Usernames, timestamps and day of notification are removed from the published data, and PQP and BIS miles are rounded. People marked as not notified yet, and lifetime GS members, count as responses but are left out of the percentages."));
+    out.appendChild(el("p", "fine", "Entries are self-reported and the people who respond are not a random sample, so treat these shares as a rough guide. Submitted names are never published. People marked as not notified yet, and lifetime GS members, count as responses but are left out of the percentages."));
   }
 
-  fetch("data.csv", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("missing"); return r.text(); })
-    .then(function (t) { render(parseCSV(t)); }, function () { out.textContent = ""; out.appendChild(el("div", "note", "No data file has been published yet.")); });
-  fetch("meta.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (m) { if (m && m.updated) document.getElementById("updated").textContent = "Last updated " + m.updated; }, function () {});
+  document.getElementById("csv").href = CSV_URL;
+  fetch(CSV_URL, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.text(); })
+    .then(function (t) {
+      render(parseCSV(t).map(fromSheet));
+      document.getElementById("updated").textContent = "Live from the responses sheet";
+    }, function () {
+      out.textContent = "";
+      out.appendChild(el("div", "note", "Could not reach the responses sheet just now. Reload in a moment, or open the full sheet from the link above."));
+    });
 })();
 </script>
 </body>
